@@ -8,6 +8,10 @@
 
 （暂无）
 
+## 1.1.0-beta.22 · 2026-11-22
+
+**承接 `1.1.0-beta.21` 未发版改动后的首个实际发版，并修掉非 Windows 环境路径校验的三处兼容问题。** 上一版因 Linux CI 阻塞没有打标签发布，该版的所有改动（Windows 独立应用窗口、Win11 风格桌面工作区、手机公网隧道托管、原生 Jetpack Compose 安卓客户端以及数据库与微信分片修复）统一从本版交付。同时修掉在 Linux 模拟 Windows 环境下跑单测时，直接实例化 `Path` 触发 `WindowsPath` 报错、用 POSIX 规则对比 `--token-file` 路径失败，以及退出阶段清理隧道子进程被异常拦断的问题：路径构造改按真实宿主类型处理、Windows 路径规范化统一走 `ntpath`，并为 `.resolve()` 补全非 Windows 与 `NotImplementedError` 兜底，同时在单测中补上模拟回归用例。
+
 ## 1.1.0-beta.21 · 2026-11-22
 
 **Windows 启动器补齐手机公网隧道托管，手机不再因隧道没启动而连不上电脑。** 之前安装目录 `data\` 里明明放着 `cloudflared.exe`、`cloudflared.token`，`.env` 也配好了 `AGENDUM_MOBILE_BASE_URL`，双击 `Agendum.exe` 却只拉起后端服务而不启动隧道，手机配对一直卡在「530 / 入口未返回日程接口」。现在启动器检测到公网地址和本目录隧道文件齐全时，会按完整 `--token-file` 路径去重拉起 `cloudflared.exe`，隔几秒复查进程存活并实测公网 `/api/v1/info`；默认协议不通时自动切 `--protocol http2` 重连。如果原端口被占用导致服务顺移到新端口、与隧道目标端口不一致，托盘通知和 `logs\launcher.log` 会直接报出端口冲突与下一步操作；托盘退出只停带本安装目录令牌路径的隧道进程，不按进程名误杀。顺手修掉了 `tools/start_mobile.ps1`、`tools/open_console.ps1` 漏认 `NOTICEHUB_` 前缀以及启动器托盘菜单读令牌仍写死 `QQ_DIGEST_WEB_TOKEN` 的残留问题，并加固了配对深链接空参数的校验。
